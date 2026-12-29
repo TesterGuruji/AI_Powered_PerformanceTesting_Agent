@@ -1,0 +1,22 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local Claude Code settings
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Analysis output (the sample is kept as a reference)
+output/*
+!output/sample-analysis-agent/
+
+# Temporary files
+*.log
+*.tmp
