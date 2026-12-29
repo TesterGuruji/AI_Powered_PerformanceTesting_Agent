@@ -1,0 +1,184 @@
+{
+  "gaps": [
+    {
+      "id": "GAP-001",
+      "category": "Missing - Stress test",
+      "description": "The stress test is only defined as increasing workload above 500 users. Its ramp pattern, user ceiling and stop conditions are not specified.",
+      "severity": "Critical",
+      "impact": "The stress test cannot be designed or safely executed. It does not block design of the 500-user load test.",
+      "clarification_question": "What step size, hold time, maximum user count and stop conditions apply to the stress test?",
+      "source_reference": "Section 6: 'The stress-test ramp pattern and stopping criteria are not specified'; Section 10: 'stress-test ceiling, stress-test stop conditions'",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-002",
+      "category": "Missing - Workload",
+      "description": "No target TPS or RPS is specified, overall or per scenario.",
+      "severity": "High",
+      "impact": "The run can hold 500 users without anyone being able to tell whether it generated the intended business volume.",
+      "clarification_question": "What transaction or request rate is required, overall and per scenario?",
+      "source_reference": "Section 4: 'Target TPS/RPS: Not specified'; Section 10",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-003",
+      "category": "Missing - Workload",
+      "description": "Pacing is not specified.",
+      "severity": "High",
+      "impact": "Iteration rate will vary with response time, so throughput is uncontrolled and runs are hard to compare.",
+      "clarification_question": "What interval should separate iterations in each scenario, or should iterations run back to back?",
+      "source_reference": "Section 4: 'Pacing: Not specified'; Section 10",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-004",
+      "category": "Missing - Environment",
+      "description": "Environment sizing, application server configuration, database configuration and network topology are not specified. How the test environment compares to production is not addressed.",
+      "severity": "High",
+      "impact": "Results cannot be related to production capacity, and it is unknown whether the environment can support 500 users.",
+      "clarification_question": "What are the environment's specifications, and how do they compare to production?",
+      "source_reference": "Section 8: 'Exact environment sizing, application server configuration, database configuration, network topology, and monitoring availability are not specified'",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-005",
+      "category": "Missing - Monitoring and resource thresholds",
+      "description": "CPU and memory thresholds and monitoring availability are not specified.",
+      "severity": "High",
+      "impact": "Bottlenecks and the capacity limits sought by the stress test may not be explainable from response times and errors alone.",
+      "clarification_question": "Which hosts and metrics will be monitored, and what CPU and memory limits apply?",
+      "source_reference": "Section 5: 'CPU and memory thresholds are not specified'; Section 8; Section 10",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-006",
+      "category": "Missing - Test data",
+      "description": "The number of test accounts and the account uniqueness strategy are not specified.",
+      "severity": "High",
+      "impact": "Shared accounts can cause session conflicts, locking or caching effects that distort results. The entry criterion that accounts are provisioned cannot be verified without a required count.",
+      "clarification_question": "How many accounts are needed, and must each virtual user have a unique one?",
+      "source_reference": "Section 7: 'The number of accounts, account uniqueness strategy ... are not specified'; Section 9: 'test accounts have been provisioned'",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-007",
+      "category": "Missing - Test data",
+      "description": "Product data volume is not specified, and the search terms to use are not addressed.",
+      "severity": "High",
+      "impact": "Search response time can depend strongly on catalogue size and term variety, and this scenario carries 50% of users.",
+      "clarification_question": "How many products should the catalogue hold, and what set of search terms should be used?",
+      "source_reference": "Section 7: 'product data volume ... not specified'; Section 3, SCN002 step 2",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-008",
+      "category": "Ambiguous - SLA",
+      "description": "The plan does not say what each response-time SLA measures: a single request or page, the final submit action, or the full multi-step scenario, and whether think time is excluded.",
+      "severity": "High",
+      "impact": "The same run could pass or fail depending on the interpretation.",
+      "clarification_question": "Which step or transaction does each P95 limit apply to, and where does timing start and stop?",
+      "source_reference": "Section 5: 'Login response time: P95 <= 2 seconds', 'Product search response time: P95 <= 3 seconds', 'Checkout response time: P95 <= 4 seconds'",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-009",
+      "category": "Ambiguous - Business scenario",
+      "description": "The Checkout steps begin at 'Add a product to cart' without stating whether the user is already logged in or how the product is reached. Session reuse across iterations is not addressed for any scenario.",
+      "severity": "High",
+      "impact": "If checkout users must log in or search first, the real login and search load would exceed the stated 20% and 50% user shares.",
+      "clarification_question": "Do Checkout users log in and search first, and does each virtual user keep its session between iterations?",
+      "source_reference": "Section 3, 'SCN003 – Checkout', steps 1-5",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-010",
+      "category": "Ambiguous - Scope and external dependency",
+      "description": "Payment-provider internal performance is out of scope, but the Checkout steps contain no payment step and the plan does not say whether payment is called, stubbed or skipped.",
+      "severity": "High",
+      "impact": "A live provider call would affect the 4-second checkout SLA and could send test traffic to a third party.",
+      "clarification_question": "Does order submission call a payment provider in the test environment, and if so is it live, a sandbox or a stub?",
+      "source_reference": "Section 2: 'Out of scope: payment-provider internal performance'; Section 3, SCN003",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-011",
+      "category": "Ambiguous - Workload",
+      "description": "It is not stated whether the 60-minute test duration includes the 10-minute ramp-up.",
+      "severity": "Medium",
+      "impact": "Time at 500 users is either 50 minutes (derived: 60 - 10) or 60 minutes, excluding any ramp-down, which changes the SLA measurement window.",
+      "clarification_question": "Is 60 minutes the steady-state period or the total run time?",
+      "source_reference": "Section 4: 'Ramp-up: 10 minutes', 'Test duration: 60 minutes'",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-012",
+      "category": "Ambiguous - Workload",
+      "description": "The objective refers to 'expected and elevated user demand', but the plan does not say whether 500 users is average or peak demand or how the figure was obtained.",
+      "severity": "Medium",
+      "impact": "Passing at 500 users cannot be tied to a known business demand level.",
+      "clarification_question": "Does 500 users represent average or peak demand, and what is the figure based on?",
+      "source_reference": "Section 2: 'expected and elevated user demand'; Section 4: 'Total concurrent users: 500'",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-013",
+      "category": "Ambiguous - Exit criteria",
+      "description": "Exit requires completing the workload and reviewing results, but does not require the SLAs to be met. Whether the SLAs apply during the stress test is also not stated.",
+      "severity": "Medium",
+      "impact": "The test could be closed as complete while failing its SLAs.",
+      "clarification_question": "Must all SLAs be met to exit, and do they apply to the stress test?",
+      "source_reference": "Section 9: 'complete the planned workload and review response-time and error-rate results'; Section 5",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-014",
+      "category": "Ambiguous - SLA",
+      "description": "The error-rate SLA does not define what counts as an error or whether it applies overall, per scenario or per request.",
+      "severity": "Medium",
+      "impact": "An overall rate below 1% could hide a much higher failure rate in one scenario.",
+      "clarification_question": "What counts as an error, and is the 1% limit measured overall or per scenario?",
+      "source_reference": "Section 5: 'Error rate: below 1%'",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-015",
+      "category": "Missing - Test data",
+      "description": "The data reset and cleanup process is not specified, although Checkout submits orders.",
+      "severity": "Medium",
+      "impact": "Accumulated orders, carts or stock changes could affect later runs.",
+      "clarification_question": "How will orders and other test data be reset between runs?",
+      "source_reference": "Section 7: 'data reset/cleanup process are not specified'; Section 3, SCN003 step 4",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-016",
+      "category": "Missing - SLA",
+      "description": "Average, P90, P99, throughput and availability targets are not given. The plan does not acknowledge these as missing.",
+      "severity": "Low",
+      "impact": "Slow outliers beyond P95 and availability would have no acceptance limit. This may be intentional.",
+      "clarification_question": "Are P95 and error rate the only intended acceptance measures?",
+      "source_reference": "Section 5 (not addressed)",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-017",
+      "category": "Missing - Workload",
+      "description": "Ramp-down is not specified.",
+      "severity": "Low",
+      "impact": "Minor effect on results if the ramp-down period is excluded from SLA measurement.",
+      "clarification_question": "Should users stop immediately or ramp down over a set period?",
+      "source_reference": "Section 4: 'Ramp-down: Not specified'; Section 10",
+      "status": "Open"
+    },
+    {
+      "id": "GAP-018",
+      "category": "Missing - Documentation",
+      "description": "Architecture is explicitly undocumented. Scenario business priority and API endpoints are not addressed.",
+      "severity": "Low",
+      "impact": "Bottleneck analysis and later script design will need this information from another source.",
+      "clarification_question": "Can the architecture, scenario priorities and endpoint list be provided?",
+      "source_reference": "Section 1: 'does not document a detailed architecture or infrastructure topology'; Section 3",
+      "status": "Open"
+    }
+  ]
+}

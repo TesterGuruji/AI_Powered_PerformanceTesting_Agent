@@ -1,0 +1,84 @@
+{
+  "scenarios": [
+    {
+      "scenario_id": "SCN001",
+      "name": "Login",
+      "description": "User authenticates to the application",
+      "business_priority": null,
+      "steps": [
+        "Open login page.",
+        "Enter credentials.",
+        "Submit login.",
+        "Verify successful authentication."
+      ],
+      "percentage": 20,
+      "concurrent_users": 100,
+      "think_time_seconds": null,
+      "pacing_seconds": null,
+      "test_data_requirements": [
+        "Test user accounts (Section 7); number of accounts and uniqueness strategy not specified."
+      ],
+      "apis_identified": [],
+      "source_references": [
+        "Section 3, scenario table, row SCN001",
+        "Section 3, 'SCN001 – Login', steps 1-4",
+        "Section 4: 'Think time: 3–5 seconds between user actions' (range; schema field is a single number, so left null)",
+        "Section 7, Test data"
+      ]
+    },
+    {
+      "scenario_id": "SCN002",
+      "name": "Product Search",
+      "description": "User searches and views products",
+      "business_priority": null,
+      "steps": [
+        "Open catalogue.",
+        "Enter search term.",
+        "Submit search.",
+        "Open a product detail page."
+      ],
+      "percentage": 50,
+      "concurrent_users": 250,
+      "think_time_seconds": null,
+      "pacing_seconds": null,
+      "test_data_requirements": [
+        "Product catalogue data (Section 7); product data volume not specified."
+      ],
+      "apis_identified": [],
+      "source_references": [
+        "Section 3, scenario table, row SCN002",
+        "Section 3, 'SCN002 – Product Search', steps 1-4",
+        "Section 4: 'Think time: 3–5 seconds between user actions' (range; schema field is a single number, so left null)",
+        "Section 7, Test data"
+      ]
+    },
+    {
+      "scenario_id": "SCN003",
+      "name": "Checkout",
+      "description": "User submits an order",
+      "business_priority": null,
+      "steps": [
+        "Add a product to cart.",
+        "Open checkout.",
+        "Enter delivery details.",
+        "Submit order.",
+        "Verify order confirmation."
+      ],
+      "percentage": 30,
+      "concurrent_users": 150,
+      "think_time_seconds": null,
+      "pacing_seconds": null,
+      "test_data_requirements": [
+        "Product catalogue data (Section 7); product data volume not specified.",
+        "Delivery details, derived from step 3; not listed in Section 7."
+      ],
+      "apis_identified": [],
+      "source_references": [
+        "Section 3, scenario table, row SCN003",
+        "Section 3, 'SCN003 – Checkout', steps 1-5",
+        "Section 4: 'Think time: 3–5 seconds between user actions' (range; schema field is a single number, so left null)",
+        "Section 7, Test data"
+      ]
+    }
+  ]
+}

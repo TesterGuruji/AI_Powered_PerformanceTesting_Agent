@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Business Scenarios",
+  "type": "object",
+  "required": [
+    "scenarios"
+  ],
+  "properties": {
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "name",
+          "steps"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "business_priority": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "percentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "concurrent_users": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "think_time_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pacing_seconds": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "test_data_requirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "apis_identified": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
