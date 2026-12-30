@@ -13,9 +13,8 @@ CLAUDE.local.md
 .env.*
 !.env.example
 
-# Analysis output (the sample is kept as a reference)
-output/*
-!output/sample-analysis-agent/
+# Agent outputs
+output/
 
 # Temporary files
 *.log

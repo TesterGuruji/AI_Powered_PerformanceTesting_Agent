@@ -2,7 +2,32 @@
 
 AI agents for performance testing, built with [Claude Code](https://claude.com/claude-code).
 
-This repository currently contains the first agent: the **Performance Test Plan Analyzer Agent**.
+This repository contains two agents that run in sequence:
+
+| Agent | What it does | Output folder |
+|---|---|---|
+| 1. **Performance Test Plan Analyzer** | Turns a performance test plan into structured requirements and a list of gaps | `output/agent-1/` |
+| 2. **Business Scenario Validator** | Runs the extracted business scenarios in a real browser to confirm that the steps work | `output/agent-2/` |
+
+```text
+Test plan → Agent 1 → business-scenarios.json → Agent 2 → validated scenarios, issues and screenshots
+```
+
+## Getting started
+
+You need:
+
+- Claude Code, installed and signed in
+- Node.js and the Playwright MCP server, for Agent 2 only
+
+```bash
+git clone https://github.com/TesterGuruji/AI_Powered_PerformanceTesting_Agent.git
+cd AI_Powered_PerformanceTesting_Agent
+claude mcp add playwright -- npx -y @playwright/mcp@latest
+claude
+```
+
+Claude Code picks up the agents and their skills from the `.claude/` folder.
 
 ## Agent 1: Performance Test Plan Analyzer
 
@@ -19,32 +44,17 @@ It extracts:
 
 The agent reports what the plan says. Missing values are recorded as gaps, conflicts are flagged, and calculated values are labelled as derived.
 
-### How it works
+### Run it
 
-1. You give the agent a performance test plan.
-2. It reads the full plan, using the `performance-test-planning` skill for workload, KPI and gap-analysis guidance.
-3. It extracts the requirements and checks them for gaps and conflicts.
-4. It writes a report and three JSON files, then rates how ready the plan is for the next stage.
-
-### Getting started
-
-You need Claude Code installed and signed in.
-
-```bash
-git clone https://github.com/TesterGuruji/AI_Powered_PerformanceTesting_Agent.git
-cd AI_Powered_PerformanceTesting_Agent
-claude
-```
-
-Claude Code picks up the agent and its skill from the `.claude/` folder. Try it on the sample plan:
+Try it on the [sample plan](examples/sample-performance-test-plan.md), which describes ShopEase, a fictional e-commerce application:
 
 ```text
-Use the performance-test-plan-analyzer agent to analyze examples/sample-performance-test-plan.md and save the outputs under output/my-analysis/
+Use the performance-test-plan-analyzer agent to analyze examples/sample-performance-test-plan.md and save the outputs under output/agent-1/
 ```
 
-To analyze your own plan, replace the path. The agent is designed to accept PDF, DOCX, Markdown and TXT files; the included sample uses Markdown.
+To analyze your own plan, replace the path. The agent is designed to accept PDF, DOCX, Markdown and TXT files.
 
-If you don't name an output folder, the agent uses `output/<document-name>-analysis/`.
+The agent saves to `output/agent-1/` by default. Agent 2 reads its input from there, so keep that folder if you plan to run both. The agent asks before overwriting an earlier analysis.
 
 ### What you get
 
@@ -52,35 +62,82 @@ If you don't name an output folder, the agent uses `output/<document-name>-analy
 |---|---|
 | `analysis-report.md` | Readable report with findings and a readiness rating |
 | `workload-model.json` | Users, ramp-up, duration, think time, pacing and throughput |
-| `business-scenarios.json` | Scenarios, steps, workload share and user allocation |
+| `business-scenarios.json` | Scenarios, steps, workload share and user allocation. This is the input for Agent 2. |
 | `requirements-gaps.json` | Gaps with severity, impact and a question to ask |
-
-The JSON files follow the schemas in [`schemas/`](schemas/).
 
 The readiness rating is one of `READY FOR NEXT STAGE`, `READY WITH OPEN QUESTIONS` or `NOT READY`.
 
-### Example
+## Agent 2: Business Scenario Validator
 
-The [sample plan](examples/sample-performance-test-plan.md) describes ShopEase, a fictional e-commerce application with 500 concurrent users. The agent rated it `READY WITH OPEN QUESTIONS` and found 18 gaps. One is critical: the stress test has no ramp pattern, user ceiling or stop conditions.
+This agent takes the business scenarios from Agent 1 and performs each step in the target web application through Playwright MCP. It shows whether the documented steps work before anyone scripts them.
 
-See the [full sample report](output/sample-analysis-agent/analysis-report.md).
+For each scenario, it:
 
-### Project structure
+- Runs the documented steps in order, without adding or changing any
+- Checks the visible result of each important step and takes screenshots
+- Records prerequisites the plan didn't mention, such as data that must already exist
+- Lists issues and questions to resolve before scripting
+
+### Before you run it
+
+- Run Agent 1 first. Agent 2 needs `output/agent-1/business-scenarios.json` and no other Agent 1 file.
+- Use a plan for a real application. ShopEase is fictional, so its scenarios can't be run in a browser.
+- Only use a test or staging environment you are authorized to test.
+- Have test credentials ready if the application needs a login. Don't commit them to the repository.
+
+### Run it
+
+```text
+Use the business-scenario-validator agent to validate the business scenarios generated by Agent 1.
+Application URL: <your test environment URL>, which I am authorized to test
+Test credentials: <username and password, or the path to a local file that contains them>
+```
+
+### What you get
+
+| File | Contents |
+|---|---|
+| `browser-execution-report.md` | Readable report with the result of each step |
+| `validated-business-scenarios.json` | Original steps, results, evidence and discovered prerequisites |
+| `scenario-issues.json` | Issues found, with evidence and any questions to ask |
+| `evidence/<scenario-id>/` | Screenshots for each scenario |
+
+Each step gets one of these statuses:
+
+| Status | Meaning |
+|---|---|
+| `PASS` | The step was performed and the expected result was seen |
+| `FAIL` | The step was attempted, but the expected result was not seen |
+| `BLOCKED` | A missing prerequisite, access problem, unclear step or safety limit prevented it |
+| `NOT_EXECUTED` | The step was not attempted |
+
+The agent stops before real payments and destructive or irreversible actions unless you confirm a safe sandbox.
+
+## Project structure
 
 ```text
 .claude/
-  agents/performance-test-plan-analyzer.md   Agent definition
-  skills/performance-test-planning/          Performance engineering knowledge
-examples/                                    Sample test plan
-output/sample-analysis-agent/                Sample analysis
-schemas/                                     JSON schemas for the outputs
+  agents/
+    performance-test-plan-analyzer.md    Agent 1 definition
+    business-scenario-validator.md       Agent 2 definition
+  skills/
+    performance-test-planning/           Performance engineering knowledge for Agent 1
+    business-scenario-validation/        Browser validation rules for Agent 2
+examples/                                Sample test plan
+schemas/                                 JSON schemas for both agents' outputs
+output/                                  Created when you run the agents
+  agent-1/                               Test plan analysis
+  agent-2/                               Browser validation results and screenshots
 ```
 
-New analyses under `output/` are ignored by Git, so your own results aren't committed by accident.
+The JSON files follow the schemas in [`schemas/`](schemas/). Results in `output/agent-1/` and `output/agent-2/` are ignored by Git, so they aren't committed by accident.
 
-### Limitations
+## Limitations
 
-- The agent analyzes test plans only. It does not generate JMeter scripts or run tests.
-- It does not use supporting documents such as BRDs or API specifications.
-- It checks its JSON against the schemas by reading them, not with a schema validator. Validate the files separately if another tool depends on them.
+- Neither agent generates JMeter scripts or runs load tests.
+- Agent 1 analyzes test plans only. It does not use supporting documents such as BRDs or API specifications.
+- Agent 1 checks its JSON against the schemas by reading them, not with a schema validator. Validate the files separately if another tool depends on them.
+- Agent 2 is a single-user functional check. It does not measure response times against SLAs or test concurrent users.
+- Agent 2 does not bypass MFA, CAPTCHA or other access controls, so steps behind them are reported as `BLOCKED`.
+- Screenshots and reports can contain application data. Check them before sharing.
 - Review the results before using them for test design.

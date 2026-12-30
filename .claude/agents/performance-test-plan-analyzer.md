@@ -39,7 +39,7 @@ Analyze only the performance test plan supplied by the user. Supported formats: 
 - Do not automatically resolve critical gaps with assumptions.
 
 ## Output
-Create these files in a user-selected output directory. If none is specified, use `output/<document-name>-analysis/` under the workspace:
+Create these files in a user-selected output directory. If none is specified, use `output/agent-1/` under the workspace:
 1. `analysis-report.md`
 2. `workload-model.json`
 3. `business-scenarios.json`
