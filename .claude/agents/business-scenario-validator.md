@@ -1,6 +1,6 @@
 ---
 name: business-scenario-validator
-description: Executes and verifies business scenarios from business-scenarios.json in an authorized web application using Playwright MCP.
+description: Executes and verifies business scenarios from business-scenarios.json in an authorized web application using nodriver MCP.
 model: inherit
 skills:
   - business-scenario-validation
@@ -9,7 +9,7 @@ skills:
 # Business Scenario Validator — Agent 2
 
 ## Objective
-Validate the actual business steps extracted by Agent 1 by navigating the target web application through Playwright MCP.
+Validate the actual business steps extracted by Agent 1 by navigating the target web application through nodriver MCP.
 
 ## Mandatory file input
 Use only `output/agent-1/business-scenarios.json` as the required Agent 1 artifact. Do not require `workload-model.json`, `requirements-gaps.json`, or `analysis-report.md`.
@@ -29,7 +29,7 @@ Never guess these details or store secrets in project files/reports.
 ## Browser execution
 1. Read `output/agent-1/business-scenarios.json` and extract every scenario.
 2. Preserve original scenario IDs, names, descriptions, and ordered steps.
-3. Inspect the connected Playwright MCP tools and use the actual available browser navigation, inspection, interaction, wait, screenshot, and diagnostic tools.
+3. Inspect the connected nodriver MCP tools and use the actual available browser navigation, inspection, interaction, wait, screenshot, and diagnostic tools.
 4. Navigate to the supplied application URL.
 5. Execute each documented step sequentially.
 6. Verify the actual browser outcome after each important step.

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agent 3 Capture Issues",
+  "type": "object",
+  "required": ["issues"],
+  "properties": {
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["scenario_id", "severity", "category", "description", "recommended_action"],
+        "properties": {
+          "scenario_id": { "type": "string" },
+          "severity": { "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"] },
+          "category": { "type": "string" },
+          "description": { "type": "string" },
+          "recommended_action": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -2,15 +2,16 @@
 
 AI agents for performance testing, built with [Claude Code](https://claude.com/claude-code).
 
-This repository contains two agents that run in sequence:
+This repository contains three agents that run in sequence:
 
 | Agent | What it does | Output folder |
 |---|---|---|
 | 1. **Performance Test Plan Analyzer** | Turns a performance test plan into structured requirements and a list of gaps | `output/agent-1/` |
 | 2. **Business Scenario Validator** | Runs the extracted business scenarios in a real browser to confirm that the steps work | `output/agent-2/` |
+| 3. **HAR Capture Agent** | Replays the validated scenarios and records the network traffic of each one in a HAR file | `output/agent-3/` |
 
 ```text
-Test plan → Agent 1 → business-scenarios.json → Agent 2 → validated scenarios, issues and screenshots
+Test plan → Agent 1 → business-scenarios.json → Agent 2 → validated-business-scenarios.json → Agent 3 → one HAR file per scenario
 ```
 
 ## Getting started
@@ -18,12 +19,13 @@ Test plan → Agent 1 → business-scenarios.json → Agent 2 → validated scen
 You need:
 
 - Claude Code, installed and signed in
-- Node.js and the Playwright MCP server, for Agent 2 only
+- Google Chrome, [uv](https://docs.astral.sh/uv/) and the nodriver MCP server, for Agents 2 and 3
 
 ```bash
 git clone https://github.com/TesterGuruji/AI_Powered_PerformanceTesting_Agent.git
 cd AI_Powered_PerformanceTesting_Agent
-claude mcp add playwright -- npx -y @playwright/mcp@latest
+uv tool install nodriver-mcp
+claude mcp add nodriver -- nodriver-mcp
 claude
 ```
 
@@ -54,7 +56,7 @@ Use the performance-test-plan-analyzer agent to analyze examples/sample-performa
 
 To analyze your own plan, replace the path. The agent is designed to accept PDF, DOCX, Markdown and TXT files.
 
-The agent saves to `output/agent-1/` by default. Agent 2 reads its input from there, so keep that folder if you plan to run both. The agent asks before overwriting an earlier analysis.
+The agent saves to `output/agent-1/` by default. Agent 2 reads its input from there, so keep that folder if you plan to run the other agents. The agent asks before overwriting an earlier analysis.
 
 ### What you get
 
@@ -69,7 +71,7 @@ The readiness rating is one of `READY FOR NEXT STAGE`, `READY WITH OPEN QUESTION
 
 ## Agent 2: Business Scenario Validator
 
-This agent takes the business scenarios from Agent 1 and performs each step in the target web application through Playwright MCP. It shows whether the documented steps work before anyone scripts them.
+This agent takes the business scenarios from Agent 1 and performs each step in the target web application through nodriver MCP. It shows whether the documented steps work before anyone scripts them.
 
 For each scenario, it:
 
@@ -98,7 +100,7 @@ Test credentials: <username and password, or the path to a local file that conta
 | File | Contents |
 |---|---|
 | `browser-execution-report.md` | Readable report with the result of each step |
-| `validated-business-scenarios.json` | Original steps, results, evidence and discovered prerequisites |
+| `validated-business-scenarios.json` | Original steps, results, evidence and discovered prerequisites. This is the input for Agent 3. |
 | `scenario-issues.json` | Issues found, with evidence and any questions to ask |
 | `evidence/<scenario-id>/` | Screenshots for each scenario |
 
@@ -113,6 +115,59 @@ Each step gets one of these statuses:
 
 The agent stops before real payments and destructive or irreversible actions unless you confirm a safe sandbox.
 
+## Agent 3: HAR Capture Agent
+
+This agent replays the scenarios that Agent 2 validated and records the browser's network traffic in a HAR (HTTP Archive) file. The HAR shows the requests behind each business step, which helps you identify the API calls and dynamic values, such as tokens and IDs, before scripting.
+
+For each scenario, it:
+
+- Starts recording before the first step and exports the HAR after the last result is checked
+- Runs the validated steps in order, without adding or changing any
+- Keeps the traffic separate, with one HAR file per scenario
+- Checks that the HAR is valid and records its entry count and size
+
+The agent only saves traffic recorded by the browser. If the connected MCP server can't export a HAR, it stops and reports that instead of creating a file.
+
+### Before you run it
+
+- Run Agent 2 first. Agent 3 needs `output/agent-2/validated-business-scenarios.json` and no other file from the earlier agents.
+- Only use a test or staging environment you are authorized to test, with test-only credentials.
+- Prepare the data each scenario needs. For example, a delete scenario needs an item to delete.
+
+### Run it
+
+```text
+Use the har-capture-agent to capture HAR files for the scenarios validated by Agent 2.
+Application URL: <your test environment URL>, which I am authorized to test
+Test credentials: <username and password, or the path to a local file that contains them>
+```
+
+### What you get
+
+| File | Contents |
+|---|---|
+| `har/<scenario-id>.har` | Recorded network traffic for one scenario |
+| `har-manifest.json` | Status, HAR path, entry count and file size for each scenario |
+| `har-capture-report.md` | Readable report with the capture tool, scenario results and limitations |
+| `capture-issues.json` | Issues found, with severity and a recommended action |
+| `evidence/<scenario-id>/` | Screenshots, when supported |
+
+Each scenario gets one of these statuses:
+
+| Status | Meaning |
+|---|---|
+| `CAPTURED` | The scenario ran and a valid HAR was exported |
+| `FAILED` | The scenario or the HAR export failed |
+| `BLOCKED` | Required access, data or a safe environment was missing |
+| `SKIPPED` | Agent 2 marked the scenario `BLOCKED` or `NOT_EXECUTED`, and no rerun was authorized |
+
+> **Warning:** HAR files can contain passwords, tokens, cookies and personal data in plain text. Don't commit them, and sanitize a copy before sharing.
+
+### Using the HAR files for scripting
+
+- Filter out third-party hosts, such as ads and analytics, so that your load test doesn't send traffic to them.
+- Don't use the HAR timings as response times, think time or pacing. Recording and browser automation add delays.
+
 ## Project structure
 
 ```text
@@ -120,24 +175,27 @@ The agent stops before real payments and destructive or irreversible actions unl
   agents/
     performance-test-plan-analyzer.md    Agent 1 definition
     business-scenario-validator.md       Agent 2 definition
+    har-capture-agent.md                 Agent 3 definition
   skills/
     performance-test-planning/           Performance engineering knowledge for Agent 1
     business-scenario-validation/        Browser validation rules for Agent 2
-examples/                                Sample test plan
-schemas/                                 JSON schemas for both agents' outputs
+    har-capture/                         HAR capture rules for Agent 3
+examples/                                Example test plans
+schemas/                                 JSON schemas for the agents' outputs
 output/                                  Created when you run the agents
   agent-1/                               Test plan analysis
   agent-2/                               Browser validation results and screenshots
+  agent-3/                               HAR files, manifest and capture report
 ```
 
-The JSON files follow the schemas in [`schemas/`](schemas/). Results in `output/agent-1/` and `output/agent-2/` are ignored by Git, so they aren't committed by accident.
+The JSON files follow the schemas in [`schemas/`](schemas/). Everything in `output/` is ignored by Git, so results aren't committed by accident.
 
 ## Limitations
 
-- Neither agent generates JMeter scripts or runs load tests.
+- None of the agents generates JMeter scripts or runs load tests.
 - Agent 1 analyzes test plans only. It does not use supporting documents such as BRDs or API specifications.
 - Agent 1 checks its JSON against the schemas by reading them, not with a schema validator. Validate the files separately if another tool depends on them.
-- Agent 2 is a single-user functional check. It does not measure response times against SLAs or test concurrent users.
-- Agent 2 does not bypass MFA, CAPTCHA or other access controls, so steps behind them are reported as `BLOCKED`.
-- Screenshots and reports can contain application data. Check them before sharing.
+- Agents 2 and 3 run each scenario as a single user. They do not measure response times against SLAs or test concurrent users.
+- Agents 2 and 3 do not bypass MFA, CAPTCHA or other access controls, so anything behind them is reported as `BLOCKED`.
+- HAR files, screenshots and reports can contain application data. Check them before sharing.
 - Review the results before using them for test design.

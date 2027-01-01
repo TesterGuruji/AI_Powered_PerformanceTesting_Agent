@@ -1,12 +1,12 @@
 ---
 name: business-scenario-validation
-description: Validates the actual business steps in business-scenarios.json by operating an authorized web application through Playwright MCP.
+description: Validates the actual business steps in business-scenarios.json by operating an authorized web application through nodriver MCP.
 ---
 
 # Business Scenario Validation Skill
 
 ## Purpose
-Execute the documented business scenarios from Agent 1 in the actual application using Playwright MCP. The only mandatory Agent 1 file input is `output/agent-1/business-scenarios.json`.
+Execute the documented business scenarios from Agent 1 in the actual application using nodriver MCP. The only mandatory Agent 1 file input is `output/agent-1/business-scenarios.json`.
 
 ## Runtime prerequisites
 Obtain the application URL, confirmation of authorized test/staging access, credentials or approved authenticated session if needed, required test data, and safe sandbox/mock procedure for checkout/payment or irreversible operations. Do not guess or store secrets in project files.
@@ -14,7 +14,7 @@ Obtain the application URL, confirmation of authorized test/staging access, cred
 ## Workflow
 1. Read `output/agent-1/business-scenarios.json` completely.
 2. Preserve scenario IDs, names, descriptions and original ordered steps.
-3. Inspect the connected Playwright MCP tools; use only tools actually available.
+3. Inspect the connected nodriver MCP tools; use only tools actually available.
 4. Navigate to the supplied application URL.
 5. Execute each scenario's documented steps in order.
 6. Verify visible outcomes after consequential actions.
